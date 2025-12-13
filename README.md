@@ -1,5 +1,6 @@
 # NeuroSlide AI
 
+![image](./images/en.png)
 **NeuroSlide AI** is a high-end web application that leverages Google's Gemini 2.5 Flash Image model to transform standard PDF documents into pristine, editable PowerPoint presentations. 
 
 It automatically extracts slides from a PDF, uses computer vision and generative AI to remove text while reconstructing the background, and exports the result as a native `.pptx` file.
