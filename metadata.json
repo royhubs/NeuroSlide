@@ -1,0 +1,5 @@
+{
+  "name": "NeuroSlide AI",
+  "description": "High-end PDF to PPT converter using Gemini NanoBanana to remove text and regenerate slide backgrounds.",
+  "requestFramePermissions": []
+}
