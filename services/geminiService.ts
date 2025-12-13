@@ -30,14 +30,19 @@ export const processSlideImage = async (imageBase64: string, prompt: string): Pr
     // Iterate through parts to find the image
     const candidates = response.candidates;
     if (candidates && candidates.length > 0) {
-      const parts = candidates[0].content.parts;
-      for (const part of parts) {
-        if (part.inlineData && part.inlineData.data) {
-          return `data:image/png;base64,${part.inlineData.data}`;
-        }
+      const firstCandidate = candidates[0];
+      // Check if content exists
+      if (firstCandidate && firstCandidate.content && firstCandidate.content.parts) {
+         const parts = firstCandidate.content.parts;
+         for (const part of parts) {
+           if (part.inlineData && part.inlineData.data) {
+             return `data:image/png;base64,${part.inlineData.data}`;
+           }
+         }
       }
     }
 
+    console.warn("Gemini response did not contain image data:", JSON.stringify(response, null, 2));
     throw new Error("No image data found in response");
   } catch (error) {
     console.error("Gemini Processing Error:", error);

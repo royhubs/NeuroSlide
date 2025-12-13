@@ -3,12 +3,14 @@ import Layout from './components/Layout';
 import Home from './components/Home';
 import Processor from './components/Processor';
 import { SlideData, SlideStatus, ViewState } from './types';
+import { AppProvider, useApp } from './contexts/AppContext';
 
 const DEFAULT_PROMPT = "Please help me erase all the text from this image.";
 
-function App() {
+function AppContent() {
   const [currentView, setCurrentView] = useState<ViewState>('HOME');
   const [slides, setSlides] = useState<SlideData[]>([]);
+  const { t } = useApp();
 
   const handleFilesProcessed = (images: string[]) => {
     // Convert string images to SlideData objects
@@ -28,7 +30,7 @@ function App() {
   const handleNavigateHome = () => {
     // Optional: Confirm if processing is ongoing
     if (slides.some(s => s.status === SlideStatus.PROCESSING)) {
-        if (!confirm("Processing is currently active. Going back will restart the session. Continue?")) {
+        if (!confirm(t('confirmBack'))) {
             return;
         }
     }
@@ -47,4 +49,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+}

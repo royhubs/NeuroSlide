@@ -12,6 +12,7 @@ export interface SlideData {
   processedImageBase64: string | null;
   status: SlideStatus;
   prompt: string;
+  customSourceImage?: string; // Optional field to store the specific image source for a redraw
 }
 
 export type ViewState = 'HOME' | 'PROCESSOR';
