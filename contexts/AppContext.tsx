@@ -45,6 +45,10 @@ const translations = {
     errorNoImage: 'No image data found in response',
     uploadInvalid: 'Please upload a valid PDF file.',
     errorProcess: 'Failed to process PDF. Please try again.',
+    inputPlaceholder: 'Describe how to process the slides...',
+    uploadTooltip: 'Upload PDF',
+    startTooltip: 'Start Processing',
+    noFileSelected: 'No file selected',
   },
   zh: {
     appTitle: 'NeuroSlide',
@@ -79,6 +83,10 @@ const translations = {
     errorNoImage: '未找到生成的图片数据',
     uploadInvalid: '请上传有效的 PDF 文件。',
     errorProcess: '处理 PDF 失败，请重试。',
+    inputPlaceholder: '描述如何处理幻灯片...',
+    uploadTooltip: '上传 PDF',
+    startTooltip: '开始处理',
+    noFileSelected: '未选择文件',
   }
 };
 

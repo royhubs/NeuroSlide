@@ -5,14 +5,12 @@ import Processor from './components/Processor';
 import { SlideData, SlideStatus, ViewState } from './types';
 import { AppProvider, useApp } from './contexts/AppContext';
 
-const DEFAULT_PROMPT = "Please help me erase all the text from this image.";
-
 function AppContent() {
   const [currentView, setCurrentView] = useState<ViewState>('HOME');
   const [slides, setSlides] = useState<SlideData[]>([]);
   const { t } = useApp();
 
-  const handleFilesProcessed = (images: string[]) => {
+  const handleFilesProcessed = (images: string[], initialPrompt: string) => {
     // Convert string images to SlideData objects
     const newSlides: SlideData[] = images.map((img, index) => ({
       id: `slide-${Date.now()}-${index}`,
@@ -20,7 +18,7 @@ function AppContent() {
       originalImageBase64: img,
       processedImageBase64: null,
       status: SlideStatus.PENDING,
-      prompt: DEFAULT_PROMPT
+      prompt: initialPrompt
     }));
 
     setSlides(newSlides);

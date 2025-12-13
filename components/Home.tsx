@@ -3,59 +3,61 @@ import { convertPdfToImages } from '../services/pdfService';
 import { useApp } from '../contexts/AppContext';
 
 interface HomeProps {
-  onFilesProcessed: (images: string[]) => void;
+  onFilesProcessed: (images: string[], prompt: string) => void;
 }
 
 const Home: React.FC<HomeProps> = ({ onFilesProcessed }) => {
-  const [isDragging, setIsDragging] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [prompt, setPrompt] = useState("Please help me erase all the text from this image.");
   const [isProcessing, setIsProcessing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { t } = useApp();
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const processFile = async (file: File) => {
-    if (file && file.type === 'application/pdf') {
-      setIsProcessing(true);
-      try {
-        const images = await convertPdfToImages(file);
-        onFilesProcessed(images);
-      } catch (error) {
-        console.error("Error processing PDF:", error);
-        alert(t('errorProcess'));
-      } finally {
-        setIsProcessing(false);
-      }
-    } else {
-      alert(t('uploadInvalid'));
+  const processFlow = async () => {
+    if (!selectedFile) {
+      // If no file selected, trigger file picker
+      fileInputRef.current?.click();
+      return;
     }
-  };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    processFile(file);
+    if (selectedFile.type !== 'application/pdf') {
+      alert(t('uploadInvalid'));
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const images = await convertPdfToImages(selectedFile);
+      onFilesProcessed(images, prompt);
+    } catch (error) {
+      console.error("Error processing PDF:", error);
+      alert(t('errorProcess'));
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      processFile(file);
+      if (file.type === 'application/pdf') {
+        setSelectedFile(file);
+      } else {
+        alert(t('uploadInvalid'));
+      }
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && selectedFile && !isProcessing) {
+      processFlow();
     }
   };
 
   return (
-    <div className="h-full flex flex-col justify-center items-center">
-      <div className="text-center mb-12 animate-fade-in-up">
+    <div className="h-full flex flex-col justify-center items-center px-4">
+      {/* Hero Section */}
+      <div className="text-center mb-10 animate-fade-in-up w-full max-w-3xl">
         <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight text-slate-900 dark:text-white">
           <span className="block text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400">
              {t('appTitle')}
@@ -67,51 +69,74 @@ const Home: React.FC<HomeProps> = ({ onFilesProcessed }) => {
         </p>
       </div>
 
-      <div 
-        className={`
-          w-full max-w-xl p-1 rounded-3xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 
-          transition-transform duration-300 ${isDragging ? 'scale-[1.02]' : 'hover:scale-[1.01]'}
-          shadow-2xl shadow-purple-500/20
-        `}
-      >
-        <div
-          className={`
-            relative flex flex-col items-center justify-center w-full h-80 rounded-[22px] 
-            bg-white dark:bg-slate-900 border-4 border-transparent
-            ${isDragging ? 'bg-slate-50 dark:bg-slate-800' : ''} transition-colors
-          `}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          {isProcessing ? (
-             <div className="flex flex-col items-center gap-4">
-                <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-purple-600 dark:text-purple-300 font-medium">{t('extracting')}</p>
-             </div>
-          ) : (
-            <>
-              <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/20">
-                <i className="fa-solid fa-cloud-arrow-up text-3xl text-purple-600 dark:text-purple-400"></i>
-              </div>
-              <p className="text-xl font-semibold mb-2 text-slate-800 dark:text-white">{t('dropText')}</p>
-              <p className="text-slate-500 text-sm mb-6">{t('browseText')}</p>
-              
-              <button 
-                onClick={() => fileInputRef.current?.click()}
-                className="px-8 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:opacity-90 transition-opacity shadow-lg"
-              >
-                {t('chooseFile')}
-              </button>
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleFileSelect} 
-                accept=".pdf" 
-                className="hidden" 
-              />
-            </>
-          )}
+      {/* Input Bar Container */}
+      <div className="w-full max-w-2xl relative group animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+        <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+        
+        <div className="relative flex items-center bg-white dark:bg-slate-900 rounded-full p-2 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10">
+          
+          {/* Left: Upload Button */}
+          <button 
+            onClick={() => fileInputRef.current?.click()}
+            className={`
+              flex-shrink-0 flex items-center justify-center transition-all duration-200
+              ${selectedFile 
+                ? 'px-4 py-3 gap-2 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400' 
+                : 'w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'}
+            `}
+            title={t('uploadTooltip')}
+          >
+            {selectedFile ? (
+               <>
+                 <i className="fa-solid fa-file-pdf text-lg"></i>
+                 <span className="max-w-[100px] truncate text-sm font-medium hidden sm:inline-block">
+                   {selectedFile.name}
+                 </span>
+               </>
+            ) : (
+               <i className="fa-solid fa-file-pdf text-xl"></i>
+            )}
+          </button>
+          
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileSelect} 
+            accept=".pdf" 
+            className="hidden" 
+          />
+
+          {/* Center: Prompt Input */}
+          <div className="flex-grow mx-2 relative">
+             <input
+               type="text"
+               value={prompt}
+               onChange={(e) => setPrompt(e.target.value)}
+               onKeyDown={handleKeyDown}
+               placeholder={t('inputPlaceholder')}
+               className="w-full bg-transparent border-none outline-none text-slate-900 dark:text-white placeholder-slate-400 text-base sm:text-lg px-2"
+               disabled={isProcessing}
+             />
+          </div>
+
+          {/* Right: Action Button */}
+          <button
+            onClick={processFlow}
+            disabled={isProcessing}
+            className={`
+              flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-200
+              ${!selectedFile 
+                ? 'bg-slate-300 dark:bg-slate-700 cursor-not-allowed' 
+                : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:scale-105 active:scale-95'}
+            `}
+            title={t('startTooltip')}
+          >
+            {isProcessing ? (
+               <i className="fa-solid fa-circle-notch animate-spin"></i>
+            ) : (
+               <i className={`fa-solid ${selectedFile ? 'fa-wand-magic-sparkles' : 'fa-arrow-up'}`}></i>
+            )}
+          </button>
         </div>
       </div>
     </div>
